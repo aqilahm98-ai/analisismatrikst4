@@ -1,0 +1,4644 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Keputusan Matriks Tahun 4 | SK Alam Megah (3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .navy-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); }
+    .gold-accent { color: #d97706; }
+    .grade-A { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .grade-B { background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .grade-C { background-color: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .grade-D { background-color: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .grade-E, .grade-F { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .grade-T { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="navy-gradient text-white shadow-lg no-print sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 font-extrabold text-lg">
+          M4
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">ANALISIS KEPUTUSAN MATRIKS TAHUN 4</h1>
+          <p class="text-xs text-slate-300 font-medium">SK ALAM MEGAH (3) &bull; PANITIA &amp; UNIT KURIKULUM</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg border border-white/15">
+          <label for="sessionSelect" class="text-xs text-amber-300 font-semibold">Sesi:</label>
+          <select id="sessionSelect" onchange="switchSession(this.value)" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer">
+            <option value="2026" class="text-slate-900">2026 (Rasmi)</option>
+            <option value="2027" class="text-slate-900">2027</option>
+            <option value="2028" class="text-slate-900">2028</option>
+            <option value="2029" class="text-slate-900">2029</option>
+            <option value="2030" class="text-slate-900">2030</option>
+          </select>
+        </div>
+        <span id="recordCountBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-200 border border-teal-400/30">
+          156 Murid
+        </span>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-slate-900/60 border-t border-white/10 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 py-1.5 text-xs font-semibold whitespace-nowrap" id="navTabs">
+        <button onclick="showTab('dashboard')" data-tab="dashboard" class="tab-btn px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold">1. Dashboard Utama</button>
+        <button onclick="showTab('students')" data-tab="students" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">2. Senarai Murid</button>
+        <button onclick="showTab('acount')" data-tab="acount" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">3. Analisis Bil. A</button>
+        <button onclick="showTab('subjects')" data-tab="subjects" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">4. Mata Pelajaran</button>
+        <button onclick="showTab('classes')" data-tab="classes" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">5. Analisis Kelas</button>
+        <button onclick="showTab('ranking')" data-tab="ranking" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">6. Ranking Murid</button>
+        <button onclick="showTab('profile')" data-tab="profile" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">7. Profil Individu</button>
+        <button onclick="showTab('reports')" data-tab="reports" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">8. Laporan &amp; PDF</button>
+        <button onclick="showTab('deploy')" data-tab="deploy" class="tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10">9. Data, PDF &amp; Deploy</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3" id="kpiGrid"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Taburan Gred Mengikut Mata Pelajaran</h3>
+          <canvas id="subjectGradeChart" height="220"></canvas>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Perbandingan Purata Markah &amp; % Lulus Kelas</h3>
+          <canvas id="classCompareChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SENARAI MURID -->
+    <section id="tab-students" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <input type="text" id="searchInput" oninput="renderStudentTable()" placeholder="Cari nama murid..." class="px-3 py-2 text-sm border border-slate-300 rounded-xl w-full sm:w-64 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          <select id="filterClass" onchange="renderStudentTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+            <option value="">Semua Kelas</option>
+          </select>
+          <select id="filterA" onchange="renderStudentTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+            <option value="">Semua Bil. A</option>
+            <option value="4">4A (Semua A)</option>
+            <option value="3">3A</option>
+            <option value="2">2A</option>
+            <option value="1">1A</option>
+            <option value="0">Tanpa A (0A)</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="exportExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm">Muat Turun Excel (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="py-3 px-3 font-bold">Bil</th>
+              <th class="py-3 px-3 font-bold">Nama Murid</th>
+              <th class="py-3 px-3 font-bold">Kelas</th>
+              <th class="py-3 px-2 text-center font-bold">BM</th>
+              <th class="py-3 px-2 text-center font-bold">BI</th>
+              <th class="py-3 px-2 text-center font-bold">MT</th>
+              <th class="py-3 px-2 text-center font-bold">SN</th>
+              <th class="py-3 px-2 text-center font-bold">Bil A</th>
+              <th class="py-3 px-3 text-center font-bold">Purata %</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALISIS BILANGAN A -->
+    <section id="tab-acount" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="aCategoryCards"></div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-slate-800" id="aGroupTitle">Senarai Murid Mengikut Kategori A</h3>
+          <select id="aGroupSelect" onchange="renderAGroupTable()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-lg">
+            <option value="4">Semua A (4A)</option>
+            <option value="3">3A</option>
+            <option value="2">2A</option>
+            <option value="1">1A</option>
+            <option value="0">Tanpa A (0A)</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="py-2.5 px-3">Bil</th>
+                <th class="py-2.5 px-3">Nama Murid</th>
+                <th class="py-2.5 px-3">Kelas</th>
+                <th class="py-2.5 px-3 text-center">Pencapaian Gred</th>
+                <th class="py-2.5 px-3 text-center">Purata %</th>
+              </tr>
+            </thead>
+            <tbody id="aGroupTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANALISIS MATA PELAJARAN -->
+    <section id="tab-subjects" class="tab-panel hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <h3 class="text-base font-bold text-slate-900 mb-4">Analisis Pencapaian Mengikut Mata Pelajaran (GPMP &amp; % Lulus)</h3>
+        <table class="w-full text-xs sm:text-sm text-center border-collapse">
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th class="py-3 px-3 text-left">Mata Pelajaran</th>
+              <th class="py-3 px-2">Calon</th>
+              <th class="py-3 px-2">A</th>
+              <th class="py-3 px-2">B</th>
+              <th class="py-3 px-2">C</th>
+              <th class="py-3 px-2">D</th>
+              <th class="py-3 px-2">E</th>
+              <th class="py-3 px-2">F</th>
+              <th class="py-3 px-2">Lulus (A-D)</th>
+              <th class="py-3 px-2">% Lulus</th>
+              <th class="py-3 px-2">GPMP</th>
+            </tr>
+          </thead>
+          <tbody id="subjectAnalysisBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: ANALISIS KELAS -->
+    <section id="tab-classes" class="tab-panel hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <h3 class="text-base font-bold text-slate-900 mb-4">Perbandingan Prestasi Mengikut Kelas</h3>
+        <table class="w-full text-xs sm:text-sm text-center border-collapse">
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th class="py-3 px-3 text-left">Kelas</th>
+              <th class="py-3 px-2">Enrolmen</th>
+              <th class="py-3 px-2">Semua A (4A)</th>
+              <th class="py-3 px-2">Min. 1A</th>
+              <th class="py-3 px-2">Lulus Semua (A-D)</th>
+              <th class="py-3 px-2">% Lulus Penuh</th>
+              <th class="py-3 px-2">Purata Markah</th>
+              <th class="py-3 px-2">GP Kelas</th>
+            </tr>
+          </thead>
+          <tbody id="classAnalysisBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 6: RANKING MURID -->
+    <section id="tab-ranking" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Kedudukan Keseluruhan Murid Tahun 4</h3>
+            <p class="text-xs text-slate-500">Susunan berdasarkan: (1) Jumlah A tertinggi &rarr; (2) Gred Purata Individu (GPI) &rarr; (3) Purata Peratus</p>
+          </div>
+          <select id="rankClassFilter" onchange="renderRankingTable()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-lg">
+            <option value="">Semua Aliran (156 Murid)</option>
+          </select>
+        </div>
+        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th class="py-3 px-3 text-center">Kedudukan</th>
+              <th class="py-3 px-3">Nama Murid</th>
+              <th class="py-3 px-3">Kelas</th>
+              <th class="py-3 px-2 text-center">Gred</th>
+              <th class="py-3 px-2 text-center">Bil A</th>
+              <th class="py-3 px-2 text-center">GPI</th>
+              <th class="py-3 px-3 text-center">Purata %</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 7: PROFIL INDIVIDU -->
+    <section id="tab-profile" class="tab-panel hidden space-y-5">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3 flex-1">
+          <label class="text-xs font-bold text-slate-700">Pilih Murid:</label>
+          <select id="profileStudentSelect" onchange="renderStudentProfile(this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl w-full sm:w-96 bg-white"></select>
+        </div>
+        <button onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">Cetak Slip Profil Murid</button>
+      </div>
+      <div id="profileCard" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm print-container"></div>
+    </section>
+
+    <!-- TAB 8: LAPORAN & CETAKAN -->
+    <section id="tab-reports" class="tab-panel hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Jana Laporan Rasmi Kurikulum (PDF / Cetakan)</h3>
+          <p class="text-xs text-slate-500">Pilih templat laporan dan klik Cetak / Simpan sebagai PDF.</p>
+        </div>
+        <div class="flex gap-2">
+          <select id="reportTypeSelect" onchange="renderReportPreview()" class="px-3 py-2 text-xs font-bold border border-slate-300 rounded-xl bg-white">
+            <option value="summary">1. Rumusan Eksekutif Aliran Tahun 4</option>
+            <option value="top20">2. Senarai 20 Murid Terbaik Aliran</option>
+            <option value="intervensi">3. Senarai Murid Intervensi (Belum Menguasai E/F)</option>
+          </select>
+          <button onclick="window.print()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+      <div id="reportPreviewContainer" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm print-container"></div>
+    </section>
+
+    <!-- TAB 9: DATA, PDF & DEPLOY -->
+    <section id="tab-deploy" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200">Penerbitan Netlify &amp; GitHub</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Muat Turun Pakej ZIP Netlify</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Muat turun arkib lengkap yang mengandungi <code>index.html</code>, <code>netlify.toml</code>, <code>data/matriks_skam3.json</code>, dan <code>README.md</code> dengan data terkini bagi sesi semasa.
+          </p>
+          <button onclick="downloadNetlifyZip()" class="w-full py-3 px-4 navy-gradient text-white text-sm font-bold rounded-xl shadow hover:opacity-95 transition">
+            Muat Turun Pakej ZIP Netlify Lengkap
+          </button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">Pengurusan Pangkalan Data</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Import PDF / Excel / Pulih Data Rasmi</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Muat naik fail PDF rasmi Matriks KPM (<code>.pdf</code> — menyokong PDF teks &amp; PDF imbasan/scan) atau fail Excel (<code>.xlsx</code>) untuk sesi 2026–2030.
+          </p>
+          <div class="flex flex-wrap gap-2.5">
+            <label class="flex-1 min-w-[140px] text-center py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl cursor-pointer shadow-sm transition">
+              Import Fail PDF (.pdf)
+              <input type="file" accept=".pdf,application/pdf" onchange="importPdfFile(event)" class="hidden" />
+            </label>
+            <label class="flex-1 min-w-[140px] text-center py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer border border-slate-300 transition">
+              Import Fail Excel (.xlsx)
+              <input type="file" accept=".xlsx,.xls" onchange="importExcelFile(event)" class="hidden" />
+            </label>
+            <button onclick="resetDefaultData()" class="py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition">
+              Pulih Data Asal 2026
+            </button>
+          </div>
+          <div id="pdfImportStatus" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1.5">
+            <div class="flex justify-between font-bold">
+              <span id="pdfStatusText">Memproses fail PDF...</span>
+              <span id="pdfStatusPct">0%</span>
+            </div>
+            <div class="w-full bg-blue-200 rounded-full h-2 overflow-hidden">
+              <div id="pdfStatusBar" class="bg-blue-600 h-2 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    Sistem Analisis Keputusan Matriks Tahun 4 &bull; SK Alam Megah (3), Shah Alam
+  </footer>
+
+  <!-- EMBEDDED OFFICIAL DATASET -->
+  <script id="official-dataset" type="application/json">
+{
+  "sekolah": "SK ALAM MEGAH (3)",
+  "tahun_aliran": "TAHUN 4",
+  "sesi": "2026",
+  "tarikh_kemaskini": "2026-12-02",
+  "subjek": [
+    {
+      "kod": "BM",
+      "nama": "Bahasa Melayu"
+    },
+    {
+      "kod": "BI",
+      "nama": "Bahasa Inggeris"
+    },
+    {
+      "kod": "MT",
+      "nama": "Matematik"
+    },
+    {
+      "kod": "SN",
+      "nama": "Sains"
+    }
+  ],
+  "kelas": [
+    "4 AKASIA",
+    "4 BEGONIA",
+    "4 CARNATION",
+    "4 DANDELION",
+    "4 ELDERBERRY"
+  ],
+  "skala_gred": [
+    {
+      "gred": "A",
+      "min": 82,
+      "max": 100,
+      "mata": 1,
+      "status": "LULUS"
+    },
+    {
+      "gred": "B",
+      "min": 66,
+      "max": 80,
+      "mata": 2,
+      "status": "LULUS"
+    },
+    {
+      "gred": "C",
+      "min": 50,
+      "max": 64,
+      "mata": 3,
+      "status": "LULUS"
+    },
+    {
+      "gred": "D",
+      "min": 36,
+      "max": 48,
+      "mata": 4,
+      "status": "LULUS"
+    },
+    {
+      "gred": "E",
+      "min": 20,
+      "max": 34,
+      "mata": 5,
+      "status": "BELUM MENCAPAI"
+    },
+    {
+      "gred": "F",
+      "min": 0,
+      "max": 18,
+      "mata": 6,
+      "status": "BELUM MENCAPAI"
+    },
+    {
+      "gred": "T",
+      "min": 0,
+      "max": 0,
+      "mata": 6,
+      "status": "TIDAK HADIR"
+    }
+  ],
+  "murid": [
+    {
+      "id": 1,
+      "nama": "AAIRA DIYA MAISARAH BINTI ADNAN JEHSALENG",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 70,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 62,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "nama": "AAISYAH NUR KHAYRA BINTI MOHD ROSLAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 58,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "nama": "ABDULLAH WAFIY BIN AHMAD ZAINI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 50,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "nama": "AFSHEEN NAJIAT BINTI AHMAD NAZMI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 90,
+          "gred": "A"
+        },
+        "BI": {
+          "skor": 92,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 70,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 76,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "nama": "AHMAD HUMAIDI BIN KAMAL BAHARIN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 82,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "nama": "AHMAD KHALIF BIN MOHD KHAIRUL RIJAL",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 2,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "nama": "AHMAD NAJMI BIN AHMAD TARMIZI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 46,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "nama": "AIDIL KHAIRANI BIN KAHAR",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 60,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 60,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "nama": "AIREENA BINTI IZLIN",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 42,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "nama": "AISY IDLAN BIN MOHD HERMAN SHAH",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 82,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "nama": "ALEESA SYAFIA BINTI ROZLIM",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 60,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "nama": "AMMARA BATRISYA BINTI ZULKIFLE",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 62,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "nama": "AMNA NAILAH BINTI MD HURUMI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 70,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "nama": "ASMA AMANINA BINTI ANNAS",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "nama": "AYRA ATHIFA BINTI ZAIRUL ASHRAF",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 48,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "nama": "AYRA IFTINAN BINTI MOHAMAD AZHAR",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 84,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "nama": "CHE HAWA AFIYYA BINTI CHE HAFIDZUL",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 76,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "nama": "DAMIA NUR INSYIRAH BINTI MOHD FAIZAL",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 44,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "nama": "DAMIA QAISARA BINTI MUHAMMAD NOR FIRDAUS",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 42,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "nama": "DAYYAN IFFAT BIN SHAHRUL FITRI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "nama": "DELISHA SUMAIRA BINTI ZAINUDIN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 46,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "nama": "DIAN IMANI BINTI MOHD FAIRUZ",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 78,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 72,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "nama": "DURRAH NUR ELIYA BINTI MUHAMAD FAZLY",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 40,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "nama": "FAHTIN ARYYANA BINTI ABDUL RAZZAQ",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "BI": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "MT": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "SN": {
+          "skor": 0,
+          "gred": "T"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "nama": "HABIB ARFAN HAKIM BIN MUHAMAD SYAFIQ",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "nama": "HALANA IRDANYQA BINTI NORKASEHAN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 10,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 36,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "nama": "HANA SURAYA BINTI KHAIRI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 82,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 84,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "nama": "HAZIQ IMAN BIN HAZMAN",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 60,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 78,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 80,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 29,
+      "nama": "HEDEN MATHIALAGAN",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 92,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 88,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 30,
+      "nama": "ILHAM IRFAN YUSRAN BIN ABDULLAH",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 31,
+      "nama": "IZARA SOFIA BINTI MUHAMAD HUZAIFAH",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 82,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "nama": "IZZ DAYYAN WAFIE BIN MOHD SALMI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 62,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "nama": "IZZARA ZAFIRA BINTI MOHD ZULFITRY",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 78,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "nama": "LUTH NAUFAL SAQEEF BIN MUHAMMAD NURSYAFIQ",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 82,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 54,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 35,
+      "nama": "MAAS IFFA KHALISHA BINTI MOHD IDRIS",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 54,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "nama": "MAHMUD ALIUDDIN BIN MOHD SAUPI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 82,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 37,
+      "nama": "MARYAM LUTHFIA NISRINA BINTI MOHD NIZAM",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 70,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 38,
+      "nama": "MARYAM MAISARAH BINTI ISJOHAR",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 39,
+      "nama": "MOHAMAD HAZIM BIN RIMUN",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 42,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 40,
+      "nama": "MOHAMAD IKRAM SUFYAN BIN MOHAMAD ANUAR",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 68,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 94,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 41,
+      "nama": "MOHAMAD QAYYIM BIN MOHAMAD SHAHIR",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 96,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 42,
+      "nama": "MOHAMMAD IMAN AMSYAR BIN MOHAMMAD ITQAN",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 44,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 43,
+      "nama": "MOHAMMAD NAQIB ZAFRAN BIN MOHAMAD NAWI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 78,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 82,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 44,
+      "nama": "MUHAMAD AIDIL PUTRA BIN MUHAMAD ZAMZURI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 88,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 70,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 45,
+      "nama": "MUHAMAD AQIL FAYYADH BIN ABDUL QAYYUM",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 68,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 46,
+      "nama": "MUHAMAD AZIM AIMAN BIN ABDUL RAHMAN",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 36,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 47,
+      "nama": "MUHAMAD FAIQ DINI BIN MUHAMAD FAISAL",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 6,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 14,
+          "gred": "F"
+        }
+      }
+    },
+    {
+      "id": 48,
+      "nama": "MUHAMAD LUQMAN HAKIM BIN MUJAHIT",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 10,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 46,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 49,
+      "nama": "MUHAMAD NUR IMAN FIRDAUS BIN MOHD ROSLAN",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 82,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 50,
+      "nama": "MUHAMAD ZAHID ZAFRIEL BIN MUHAMAD SAFUAN",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 54,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 51,
+      "nama": "MUHAMMAD ADAM BIN MOHD KHARULAZUAIDI",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 48,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 52,
+      "nama": "MUHAMMAD ADAM HARRIS",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 53,
+      "nama": "MUHAMMAD ADAM MIKAEL BIN MOHD RIDHWAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 88,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 88,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 54,
+      "nama": "MUHAMMAD ADAM RAFI BIN ABDUL AZIM",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 24,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 55,
+      "nama": "MUHAMMAD AFIF FAHIM BIN AHMAD TAJUDDIN",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 90,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 56,
+      "nama": "MUHAMMAD AFIQ AIMAN BIN ABDULLAH",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 68,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 50,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 57,
+      "nama": "MUHAMMAD ALFIY HASEEF BIN MOHD SAIFUL BAHRI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 92,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 58,
+      "nama": "MUHAMMAD AMMAR FIRASH BIN MOHAMAD AZLI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 59,
+      "nama": "MUHAMMAD AMMAR HAZIQ BIN ZAINUDIN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 46,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 60,
+      "nama": "MUHAMMAD AMSYAR BIN KHAIRUL ANUAR",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 68,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 61,
+      "nama": "MUHAMMAD AMSYAR KHALEEF BIN ZUKI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 60,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 62,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 62,
+      "nama": "MUHAMMAD ANIQ MIKAEL BIN ABDUL HAFIDZ",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 68,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 92,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 90,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 63,
+      "nama": "MUHAMMAD AQEEL DANIAL BIN MOHD ALIFF OMAR",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 44,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 64,
+      "nama": "MUHAMMAD AQIL FIRAS BIN KHAIRUL HISAM",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 56,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 65,
+      "nama": "MUHAMMAD AQMAR WAIZ BIN YUSAINI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 66,
+      "nama": "MUHAMMAD ARDHANI RAIF BIN AB HALIM",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 34,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 67,
+      "nama": "MUHAMMAD ARSYAD BIN KHAIRUL NAJMI",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 56,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 68,
+      "nama": "MUHAMMAD ARYAN SAFWAN BIN NOR SYAMSULBAHRI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 8,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 26,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 69,
+      "nama": "MUHAMMAD AUS AQIL BIN AZMI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 8,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 30,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 70,
+      "nama": "MUHAMMAD AZRIL FAREEQ BIN MOHAMAD AZHARUDDIN",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 71,
+      "nama": "MUHAMMAD AZWAN HANAFI BIN ROZIMAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 76,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 72,
+      "nama": "MUHAMMAD FAIZ ARSHAD BIN AZULKIPELI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 78,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 73,
+      "nama": "MUHAMMAD FAUSTIN RIZQI BIN ZUBIR ZUNAIDY",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 40,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 74,
+      "nama": "MUHAMMAD FAYYADH BIN MUHAMMAD FARIDZUL AZAM",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 80,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 92,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 75,
+      "nama": "MUHAMMAD FIRAS FAIQ AL FAYYAADH BIN MOHAMAD FAIZAL",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "SN": {
+          "skor": 0,
+          "gred": "T"
+        }
+      }
+    },
+    {
+      "id": 76,
+      "nama": "MUHAMMAD FIRASH AQIF BIN MOHD FAZLI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 77,
+      "nama": "MUHAMMAD FIRASH NAUFAL BIN MOHD FAIZOL",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 80,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 70,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 78,
+      "nama": "MUHAMMAD HAFEEZ BIN KHAIRUL ANUAR",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 72,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 79,
+      "nama": "MUHAMMAD HAFIS DAIM BIN ABDULLAH",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 22,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 80,
+      "nama": "MUHAMMAD HARIS AZRUL BIN EDI CAHYONO",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 80,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 81,
+      "nama": "MUHAMMAD HARRAZ BIN MOHD ZUL HELMI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 46,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 82,
+      "nama": "MUHAMMAD HARRAZ RIFQI BIN TAUFIQ",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 70,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 83,
+      "nama": "MUHAMMAD MUS'AB BIN MOHD HAZWAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 70,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 78,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 92,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 90,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 84,
+      "nama": "MUHAMMAD NASHRULLAH BIN MOHD NAZIB",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 88,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 78,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 88,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 85,
+      "nama": "MUHAMMAD NOAH JOSEPH BIN ADDY RIZAL",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 94,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 68,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 58,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 86,
+      "nama": "MUHAMMAD QAUL HABIL BIN MOHD ZABIDI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 84,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 87,
+      "nama": "MUHAMMAD QAYYIM ZAFRAN BIN ABDUL AZIZ",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 86,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 88,
+      "nama": "MUHAMMAD SHAQEEF HARRAZ BIN MOHD SHUKRI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 68,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 89,
+      "nama": "MUHAMMAD SYAHMIE AZ ZUHAYR BIN AZMIR SHAH",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 90,
+      "nama": "MUHAMMAD THAQIF WAFIY BIN TAJURI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 91,
+      "nama": "MUHAMMAD UWAIS BIN MOHD SUBLI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 50,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 92,
+      "nama": "MUHAMMAD YAFIQ SYAZWAN BIN MOHAMED YUSRI",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 30,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 93,
+      "nama": "MUHAMMAD ZAFRAN BIN ZAIFUL",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 50,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 94,
+      "nama": "MUHAMMAD ZARIF DANISH BIN YARISALAMRI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 82,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 80,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 95,
+      "nama": "NAAZNEEY HUMAIRAH BINTI CHE SALMI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 58,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 96,
+      "nama": "NATALIA MAGDELINA JOMOLIE",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 60,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 44,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 97,
+      "nama": "NAUFAL ALRAFAEYZA BIN HAFIZUDIN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 80,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 94,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 100,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 94,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 98,
+      "nama": "NAURA AISYAH AZZARA BINTI RAZMAN",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 99,
+      "nama": "NAURA NUR INSYIRAH BINTI MOHD SANI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 44,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 100,
+      "nama": "NAWAL HANA RAHMAH BINTI MADNZNOR",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 40,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 101,
+      "nama": "NIK MUHAMMAD DANISH IMAN BIN AHMAD HAZANI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 102,
+      "nama": "NIK NURKHALISYA ASSYIFA BINTI NIK ROSHALIZAM",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 38,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 103,
+      "nama": "NOOR AISH FAIHA KHAYLA BINTI SHAMSUHAZLY",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 90,
+          "gred": "A"
+        },
+        "BI": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 96,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 94,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 104,
+      "nama": "NOR ADIRA NATASYA BINTI MOHD ZAIDI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 105,
+      "nama": "NOR FATONAH BINTI HAZLIN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 10,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 106,
+      "nama": "NOR QISYA ADELIA BINTI AHMAD RIDZMAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 107,
+      "nama": "NUFA LATEEFA BINTI MOHAMMAD JEFRI SHAH",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 80,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 108,
+      "nama": "NUR AFIQAH BINTI AZMAN JAMAL",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 70,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "SN": {
+          "skor": 0,
+          "gred": "T"
+        }
+      }
+    },
+    {
+      "id": 109,
+      "nama": "NUR AIN NADIRA BINTI ISHAK",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 110,
+      "nama": "NUR AINA SOFEA BINTI SOFIAN",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 68,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 111,
+      "nama": "NUR AISHA HANA BINTI HERWAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 86,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 112,
+      "nama": "NUR ALESHA HUSNA BINTI MOHAMAD TARMIZI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 72,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 113,
+      "nama": "NUR ALMA SOLEHAH BINTI MUHAMMAD AZRI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 92,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 114,
+      "nama": "NUR ALYA ADRIANA BINTI IZHAR",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 76,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 115,
+      "nama": "NUR AMEENAH HUSNA BINTI HAZLAN",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 94,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 92,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 94,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 116,
+      "nama": "NUR ANIS MELISSA BINTI MOHD NOOR FARIZAM",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 6,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 117,
+      "nama": "NUR ANIS SYUHADA BINTI MOHD SAPRI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 50,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 118,
+      "nama": "NUR AQILAH BINTI ZAIMI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 119,
+      "nama": "NUR AQILLA BINTI MOHD SHAIFUL",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 50,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 120,
+      "nama": "NUR ARYANA MAISARA BINTI MOHAMAD NAZRI",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 121,
+      "nama": "NUR BELLA ARIANNA BINTI MUHAMMAD TAUFIQ",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 54,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 122,
+      "nama": "NUR DANIA QALISYA BINTI IBRAHIM",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 76,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 123,
+      "nama": "NUR DHIA AUFA BINTI MUHD AMIRUL RASYID",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 68,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 84,
+          "gred": "A"
+        },
+        "MT": {
+          "skor": 88,
+          "gred": "A"
+        },
+        "SN": {
+          "skor": 74,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 124,
+      "nama": "NUR FALISHA BINTI MUHAMAD SALEHIN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 80,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 125,
+      "nama": "NUR FARA NADIRAH BINTI ABDUL RAHMAN",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 16,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 36,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 126,
+      "nama": "NUR HANANIA BINTI ZULKHAIRI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 10,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 38,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 127,
+      "nama": "NUR INARA HANANIA BINTI MOHD SUHAILAN",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 70,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 78,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 128,
+      "nama": "NUR IZZAHRA BAHIRA BINTI DZULFADZLI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 58,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 129,
+      "nama": "NUR KAYLA BINTI AMRAN",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 56,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 130,
+      "nama": "NUR NA'ILA SOFEA BINTI MOHD FAKRUL RIZAL",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 10,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 42,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 131,
+      "nama": "NUR RABIATUL ADAWIYAH BINTI JOHANUDIN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 132,
+      "nama": "NUR RIZQIHANI BINTI MOHD HAIRI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 42,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 133,
+      "nama": "NUR SAFIYA AL JANNAH BINTI MUHAMMAD SAFWAN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 58,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 134,
+      "nama": "NUR SAIDATUL QAISARA BINTI ZUL ZAIDI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 88,
+          "gred": "A"
+        }
+      }
+    },
+    {
+      "id": 135,
+      "nama": "NUR SAIZATUL ZAHRA BINTI SAHAREL",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 68,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 136,
+      "nama": "NUR SARAH NABILAH BINTI MOHAMMAD SAIDI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 64,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 30,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 66,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 137,
+      "nama": "NUR SYAFINAZ IRDINA BINTI AIZIFAIZAL",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 46,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 138,
+      "nama": "NUR ZAHIRA JAZMINA BINTI ZAMZUNIZAM",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 44,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 139,
+      "nama": "NUR ZAHRA AISYAH BINTI MOHD SALMI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 70,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 140,
+      "nama": "NUR ZAURA SYAFINA BINTI MOHD KHAIRIL",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 74,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 62,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 141,
+      "nama": "NURAISYA DAMIA BINTI SHAHRIZAL",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 36,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 142,
+      "nama": "NURJANNA JAMEELA BINTI JORI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 68,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 143,
+      "nama": "NURUL RAMADHANI BINTI NOR ILHAM",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 46,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 62,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 48,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 144,
+      "nama": "PUTERI ALMEERA RAESHA BINTI AZANIAN",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 48,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 10,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 58,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 145,
+      "nama": "PUTERI NUR ELIYANA BINTI MOHAMAD NOR FAEIZIE",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 54,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "SN": {
+          "skor": 54,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 146,
+      "nama": "PUTRI ALYANA BINTI MOHD AMRI",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "BI": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "MT": {
+          "skor": 0,
+          "gred": "T"
+        },
+        "SN": {
+          "skor": 0,
+          "gred": "T"
+        }
+      }
+    },
+    {
+      "id": 147,
+      "nama": "RAFIATUL RAFEEQAH BINTI NAZERI",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 36,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 32,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 14,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 54,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 148,
+      "nama": "RANIA MIKAYLA BINTI ZUNAIDI",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 52,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 149,
+      "nama": "SALSABILA BINTI MOHD HAFIZ",
+      "kelas": "4 CARNATION",
+      "markah": {
+        "BM": {
+          "skor": 52,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 76,
+          "gred": "B"
+        },
+        "MT": {
+          "skor": 40,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 64,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 150,
+      "nama": "SITI AISHAH BINTI ISMAIL",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 28,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 40,
+          "gred": "D"
+        }
+      }
+    },
+    {
+      "id": 151,
+      "nama": "SITI AMEENAH BINTI KHAIRUL IZZADI",
+      "kelas": "4 ELDERBERRY",
+      "markah": {
+        "BM": {
+          "skor": 58,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 50,
+          "gred": "C"
+        },
+        "MT": {
+          "skor": 72,
+          "gred": "B"
+        },
+        "SN": {
+          "skor": 78,
+          "gred": "B"
+        }
+      }
+    },
+    {
+      "id": 152,
+      "nama": "SYARA INARA BINTI SAMSUL KAMAL",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "BI": {
+          "skor": 18,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "SN": {
+          "skor": 20,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 153,
+      "nama": "WAN ATIKAH AMANI BINTI WAN ZEKILLAH",
+      "kelas": "4 AKASIA",
+      "markah": {
+        "BM": {
+          "skor": 20,
+          "gred": "E"
+        },
+        "BI": {
+          "skor": 12,
+          "gred": "F"
+        },
+        "MT": {
+          "skor": 22,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 24,
+          "gred": "E"
+        }
+      }
+    },
+    {
+      "id": 154,
+      "nama": "WAN MUHAMMAD HAFIQ IRFAN BIN WAN MOHD RAMDAN",
+      "kelas": "4 BEGONIA",
+      "markah": {
+        "BM": {
+          "skor": 38,
+          "gred": "D"
+        },
+        "BI": {
+          "skor": 24,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 26,
+          "gred": "E"
+        },
+        "SN": {
+          "skor": 56,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 155,
+      "nama": "WAN MUKHRIZ BIN WAN ISMADI",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 66,
+          "gred": "B"
+        },
+        "BI": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "MT": {
+          "skor": 42,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    },
+    {
+      "id": 156,
+      "nama": "ZHARIF RIFQI BIN MOHD AZHAR",
+      "kelas": "4 DANDELION",
+      "markah": {
+        "BM": {
+          "skor": 56,
+          "gred": "C"
+        },
+        "BI": {
+          "skor": 34,
+          "gred": "E"
+        },
+        "MT": {
+          "skor": 44,
+          "gred": "D"
+        },
+        "SN": {
+          "skor": 60,
+          "gred": "C"
+        }
+      }
+    }
+  ]
+}
+  </script>
+
+  <script>
+    const DEFAULT_DB = JSON.parse(document.getElementById('official-dataset').textContent);
+    let currentSession = '2026';
+    let appData = JSON.parse(JSON.stringify(DEFAULT_DB));
+    let charts = {};
+
+    const GRADE_POINTS = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6, 'T': 6 };
+
+    function getStorageKey(session) {
+      return `skam3_matriks_t4_${session}`;
+    }
+
+    function loadSessionData(session) {
+      currentSession = session;
+      const saved = localStorage.getItem(getStorageKey(session));
+      if (saved) {
+        appData = JSON.parse(saved);
+      } else {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DB));
+        appData.sesi = session;
+      }
+      refreshAllViews();
+    }
+
+    function saveSessionData() {
+      localStorage.setItem(getStorageKey(currentSession), JSON.stringify(appData));
+    }
+
+    function switchSession(val) {
+      loadSessionData(val);
+    }
+
+    function resetDefaultData() {
+      localStorage.removeItem(getStorageKey(currentSession));
+      loadSessionData(currentSession);
+      alert('Data asal 156 murid berjaya dipulihkan!');
+    }
+
+    function computeStudentStats(s) {
+      const subs = ['BM', 'BI', 'MT', 'SN'];
+      let total = 0, aCount = 0, pts = 0, passAll = true;
+      subs.forEach(k => {
+        const m = s.markah[k];
+        total += Number(m.skor || 0);
+        if (m.gred === 'A') aCount++;
+        if (!['A','B','C','D'].includes(m.gred)) passAll = false;
+        pts += GRADE_POINTS[m.gred] || 6;
+      });
+      const avg = +(total / subs.length).toFixed(2);
+      const gpi = +(pts / subs.length).toFixed(2);
+      return { ...s, total, avg, aCount, gpi, passAll };
+    }
+
+    function getEnrichedStudents() {
+      const list = appData.murid.map(computeStudentStats);
+      list.sort((a, b) => {
+        if (b.aCount !== a.aCount) return b.aCount - a.aCount;
+        if (a.gpi !== b.gpi) return a.gpi - b.gpi;
+        return b.avg - a.avg;
+      });
+      let rank = 1;
+      list.forEach((st, idx) => {
+        if (idx > 0) {
+          const prev = list[idx - 1];
+          if (st.aCount === prev.aCount && st.gpi === prev.gpi && st.avg === prev.avg) {
+            st.rank = prev.rank;
+          } else {
+            st.rank = idx + 1;
+          }
+        } else {
+          st.rank = 1;
+        }
+      });
+      return list;
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold';
+        } else {
+          btn.className = 'tab-btn px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10';
+        }
+      });
+    }
+
+    function populateFilters() {
+      const classes = appData.kelas;
+      ['filterClass', 'rankClassFilter'].forEach(id => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        sel.innerHTML = `<option value="">Semua Kelas</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+        sel.value = cur;
+      });
+      const profSel = document.getElementById('profileStudentSelect');
+      profSel.innerHTML = appData.murid.map(m => `<option value="${m.id}">${m.id}. ${m.nama} (${m.kelas})</option>`).join('');
+    }
+
+    function renderDashboard() {
+      const students = getEnrichedStudents();
+      const total = students.length;
+      document.getElementById('recordCountBadge').textContent = `${total} Murid`;
+
+      const c4A = students.filter(s => s.aCount === 4).length;
+      const c3A = students.filter(s => s.aCount === 3).length;
+      const c2A = students.filter(s => s.aCount === 2).length;
+      const c1A = students.filter(s => s.aCount === 1).length;
+      const c0A = students.filter(s => s.aCount === 0).length;
+      const passFull = students.filter(s => s.passAll).length;
+      const pctPassFull = total ? ((passFull / total) * 100).toFixed(1) : '0.0';
+      const avgAll = total ? (students.reduce((acc, s) => acc + s.avg, 0) / total).toFixed(2) : '0.00';
+      const gps = total ? (students.reduce((acc, s) => acc + s.gpi, 0) / total).toFixed(2) : '0.00';
+
+      const kpis = [
+        { label: 'Jumlah Calon', val: total, sub: '5 Kelas Tahun 4', color: 'border-slate-300' },
+        { label: 'Semua A (4A)', val: c4A, sub: `${((c4A/total)*100).toFixed(1)}% calon`, color: 'border-emerald-400 bg-emerald-50/40' },
+        { label: '3A / 2A / 1A', val: `${c3A} / ${c2A} / ${c1A}`, sub: 'Sekurang-kurangnya 1A', color: 'border-blue-400 bg-blue-50/40' },
+        { label: 'Tanpa A (0A)', val: c0A, sub: `${((c0A/total)*100).toFixed(1)}% calon`, color: 'border-amber-400 bg-amber-50/40' },
+        { label: 'Lulus Penuh (A-D)', val: `${passFull} (${pctPassFull}%)`, sub: 'Menguasai semua subjek', color: 'border-teal-400 bg-teal-50/40' },
+        { label: 'GPS / Purata %', val: `${gps} / ${avgAll}%`, sub: 'Gred Purata Sekolah', color: 'border-indigo-400 bg-indigo-50/40' },
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white p-4 rounded-2xl border-l-4 ${k.color} border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">${k.label}</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-1">${k.val}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${k.sub}</div>
+        </div>
+      `).join('');
+
+      renderCharts(students);
+    }
+
+    function renderCharts(students) {
+      const subs = ['BM', 'BI', 'MT', 'SN'];
+      const grades = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const colors = ['#16a34a', '#2563eb', '#eab308', '#f97316', '#dc2626', '#7f1d1d'];
+
+      if (charts.subChart) charts.subChart.destroy();
+      charts.subChart = new Chart(document.getElementById('subjectGradeChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Bahasa Melayu', 'Bahasa Inggeris', 'Matematik', 'Sains'],
+          datasets: grades.map((g, i) => ({
+            label: `Gred ${g}`,
+            data: subs.map(s => students.filter(st => st.markah[s].gred === g).length),
+            backgroundColor: colors[i]
+          }))
+        },
+        options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } } }
+      });
+
+      if (charts.clsChart) charts.clsChart.destroy();
+      const classes = appData.kelas;
+      charts.clsChart = new Chart(document.getElementById('classCompareChart'), {
+        type: 'bar',
+        data: {
+          labels: classes,
+          datasets: [
+            {
+              label: 'Purata Markah (%)',
+              data: classes.map(c => {
+                const cs = students.filter(s => s.kelas === c);
+                return cs.length ? +(cs.reduce((a, b) => a + b.avg, 0) / cs.length).toFixed(1) : 0;
+              }),
+              backgroundColor: '#1e3a8a'
+            },
+            {
+              label: '% Lulus Penuh',
+              data: classes.map(c => {
+                const cs = students.filter(s => s.kelas === c);
+                return cs.length ? +((cs.filter(s => s.passAll).length / cs.length) * 100).toFixed(1) : 0;
+              }),
+              backgroundColor: '#0d9488'
+            }
+          ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+    }
+
+    function badge(m) {
+      return `<span class="inline-block px-2 py-0.5 rounded text-xs font-bold grade-${m.gred}">${m.skor} (${m.gred})</span>`;
+    }
+
+    function renderStudentTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cls = document.getElementById('filterClass').value;
+      const aFilt = document.getElementById('filterA').value;
+      let list = getEnrichedStudents().sort((a, b) => a.id - b.id);
+      if (q) list = list.filter(s => s.nama.toLowerCase().includes(q));
+      if (cls) list = list.filter(s => s.kelas === cls);
+      if (aFilt !== '') list = list.filter(s => s.aCount === Number(aFilt));
+
+      document.getElementById('studentTableBody').innerHTML = list.map(s => `
+        <tr class="hover:bg-slate-50 cursor-pointer" onclick="openProfile(${s.id})">
+          <td class="py-2.5 px-3 font-semibold text-slate-500">${s.id}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900 hover:text-blue-700">${s.nama}</td>
+          <td class="py-2.5 px-3 text-xs font-semibold text-slate-600">${s.kelas}</td>
+          <td class="py-2.5 px-2 text-center">${badge(s.markah.BM)}</td>
+          <td class="py-2.5 px-2 text-center">${badge(s.markah.BI)}</td>
+          <td class="py-2.5 px-2 text-center">${badge(s.markah.MT)}</td>
+          <td class="py-2.5 px-2 text-center">${badge(s.markah.SN)}</td>
+          <td class="py-2.5 px-2 text-center font-extrabold text-emerald-700">${s.aCount}A</td>
+          <td class="py-2.5 px-3 text-center font-bold">${s.avg.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderACountAnalysis() {
+      const students = getEnrichedStudents();
+      const cats = [4, 3, 2, 1, 0];
+      document.getElementById('aCategoryCards').innerHTML = cats.map(c => {
+        const cnt = students.filter(s => s.aCount === c).length;
+        const label = c === 4 ? 'Semua A (4A)' : c === 0 ? 'Tanpa A (0A)' : `${c}A`;
+        return `
+          <div onclick="document.getElementById('aGroupSelect').value='${c}';renderAGroupTable()" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 hover:border-blue-500 shadow-sm text-center">
+            <div class="text-xs font-bold text-slate-500">${label}</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${cnt}</div>
+            <div class="text-[11px] text-slate-400">${((cnt/students.length)*100).toFixed(1)}%</div>
+          </div>
+        `;
+      }).join('');
+      renderAGroupTable();
+    }
+
+    function renderAGroupTable() {
+      const target = Number(document.getElementById('aGroupSelect').value);
+      const list = getEnrichedStudents().filter(s => s.aCount === target);
+      document.getElementById('aGroupTitle').textContent = `Senarai Murid Kategori ${target === 4 ? 'Semua A (4A)' : target + 'A'} (${list.length} Murid)`;
+      document.getElementById('aGroupTableBody').innerHTML = list.map((s, i) => `
+        <tr>
+          <td class="py-2 px-3">${i + 1}</td>
+          <td class="py-2 px-3 font-bold">${s.nama}</td>
+          <td class="py-2 px-3">${s.kelas}</td>
+          <td class="py-2 px-3 text-center font-mono font-bold">${s.markah.BM.gred} ${s.markah.BI.gred} ${s.markah.MT.gred} ${s.markah.SN.gred}</td>
+          <td class="py-2 px-3 text-center font-bold">${s.avg.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSubjectAnalysis() {
+      const students = getEnrichedStudents();
+      const subs = [
+        { kod: 'BM', nama: 'Bahasa Melayu' },
+        { kod: 'BI', nama: 'Bahasa Inggeris' },
+        { kod: 'MT', nama: 'Matematik' },
+        { kod: 'SN', nama: 'Sains' }
+      ];
+      document.getElementById('subjectAnalysisBody').innerHTML = subs.map(sub => {
+        const counts = { A:0, B:0, C:0, D:0, E:0, F:0 };
+        let pts = 0;
+        students.forEach(s => {
+          const g = s.markah[sub.kod].gred;
+          if (counts[g] !== undefined) counts[g]++;
+          pts += GRADE_POINTS[g] || 6;
+        });
+        const lulus = counts.A + counts.B + counts.C + counts.D;
+        const pct = ((lulus / students.length) * 100).toFixed(1);
+        const gpmp = (pts / students.length).toFixed(2);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 text-left font-bold text-slate-900">${sub.nama} (${sub.kod})</td>
+            <td class="py-3 px-2">${students.length}</td>
+            <td class="py-3 px-2 font-bold text-emerald-700">${counts.A}</td>
+            <td class="py-3 px-2 font-bold text-blue-700">${counts.B}</td>
+            <td class="py-3 px-2 font-bold text-amber-700">${counts.C}</td>
+            <td class="py-3 px-2 font-bold text-orange-700">${counts.D}</td>
+            <td class="py-3 px-2 font-bold text-rose-700">${counts.E}</td>
+            <td class="py-3 px-2 font-bold text-red-800">${counts.F}</td>
+            <td class="py-3 px-2 font-bold">${lulus}</td>
+            <td class="py-3 px-2 font-extrabold text-teal-700">${pct}%</td>
+            <td class="py-3 px-2 font-extrabold text-slate-900">${gpmp}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderClassAnalysis() {
+      const students = getEnrichedStudents();
+      document.getElementById('classAnalysisBody').innerHTML = appData.kelas.map(cls => {
+        const cs = students.filter(s => s.kelas === cls);
+        const n = cs.length;
+        const c4a = cs.filter(s => s.aCount === 4).length;
+        const min1a = cs.filter(s => s.aCount >= 1).length;
+        const lulus = cs.filter(s => s.passAll).length;
+        const pct = n ? ((lulus / n) * 100).toFixed(1) : '0.0';
+        const avg = n ? (cs.reduce((a, b) => a + b.avg, 0) / n).toFixed(1) : '0.0';
+        const gp = n ? (cs.reduce((a, b) => a + b.gpi, 0) / n).toFixed(2) : '0.00';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 text-left font-bold text-slate-900">${cls}</td>
+            <td class="py-3 px-2 font-semibold">${n}</td>
+            <td class="py-3 px-2 font-bold text-emerald-700">${c4a}</td>
+            <td class="py-3 px-2 font-bold text-blue-700">${min1a}</td>
+            <td class="py-3 px-2 font-bold">${lulus}</td>
+            <td class="py-3 px-2 font-extrabold text-teal-700">${pct}%</td>
+            <td class="py-3 px-2 font-bold">${avg}%</td>
+            <td class="py-3 px-2 font-extrabold text-slate-900">${gp}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderRankingTable() {
+      const cls = document.getElementById('rankClassFilter').value;
+      let list = getEnrichedStudents();
+      if (cls) list = list.filter(s => s.kelas === cls);
+      document.getElementById('rankingTableBody').innerHTML = list.map((s, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">#${cls ? idx + 1 : s.rank}</td>
+          <td class="py-2.5 px-3 font-bold">${s.nama}</td>
+          <td class="py-2.5 px-3 text-xs">${s.kelas}</td>
+          <td class="py-2.5 px-2 text-center font-mono font-bold">${s.markah.BM.gred}${s.markah.BI.gred}${s.markah.MT.gred}${s.markah.SN.gred}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.aCount}A</td>
+          <td class="py-2.5 px-2 text-center font-semibold">${s.gpi.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-center font-bold">${s.avg.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+    }
+
+    function openProfile(id) {
+      showTab('profile');
+      document.getElementById('profileStudentSelect').value = id;
+      renderStudentProfile(id);
+    }
+
+    function renderStudentProfile(id) {
+      const students = getEnrichedStudents();
+      const s = students.find(st => st.id === Number(id)) || students[0];
+      if (!s) return;
+      document.getElementById('profileCard').innerHTML = `
+        <div class="border-b border-slate-200 pb-4 mb-4 flex flex-wrap justify-between items-start gap-4">
+          <div>
+            <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">SK ALAM MEGAH (3) &bull; SLIP PENCAPAIAN MATRIKS TAHUN 4 (${currentSession})</div>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1">${s.nama}</h2>
+            <p class="text-sm font-semibold text-slate-600">Kelas: ${s.kelas} &bull; Kedudukan Aliran: #${s.rank} / ${students.length}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500">Purata Keseluruhan</div>
+            <div class="text-2xl font-extrabold text-blue-900">${s.avg.toFixed(1)}%</div>
+            <div class="text-xs font-bold text-emerald-700">Pencapaian: ${s.aCount}A (GPI: ${s.gpi.toFixed(2)})</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          ${['BM','BI','MT','SN'].map(k => `
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+              <div class="text-xs font-bold text-slate-500">${k}</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${s.markah[k].skor}%</div>
+              <div class="mt-2">${badge(s.markah[k])}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderReportPreview() {
+      const type = document.getElementById('reportTypeSelect').value;
+      const students = getEnrichedStudents();
+      const container = document.getElementById('reportPreviewContainer');
+      const header = `
+        <div class="text-center border-b-2 border-slate-900 pb-4 mb-6">
+          <h2 class="text-lg font-extrabold uppercase">SEKOLAH KEBANGSAAN ALAM MEGAH (3)</h2>
+          <p class="text-xs font-semibold text-slate-600">40400 SHAH ALAM, SELANGOR DARUL EHSAN</p>
+          <h3 class="text-sm font-bold mt-2 uppercase bg-slate-100 py-1.5 rounded">LAPORAN ANALISIS KEPUTUSAN MATRIKS TAHUN 4 (SESI ${currentSession})</h3>
+        </div>
+      `;
+
+      if (type === 'top20') {
+        const top = students.slice(0, 20);
+        container.innerHTML = header + `
+          <h4 class="font-bold text-sm mb-3">Senarai 20 Murid Terbaik Keseluruhan Aliran Tahun 4</h4>
+          <table class="w-full text-xs border border-slate-300">
+            <thead class="bg-slate-100">
+              <tr><th class="border p-2">Ked</th><th class="border p-2 text-left">Nama Murid</th><th class="border p-2">Kelas</th><th class="border p-2">BM</th><th class="border p-2">BI</th><th class="border p-2">MT</th><th class="border p-2">SN</th><th class="border p-2">Bil A</th><th class="border p-2">Purata</th></tr>
+            </thead>
+            <tbody>
+              ${top.map(s => `<tr><td class="border p-1.5 text-center font-bold">${s.rank}</td><td class="border p-1.5 font-semibold">${s.nama}</td><td class="border p-1.5 text-center">${s.kelas}</td><td class="border p-1.5 text-center">${s.markah.BM.skor} (${s.markah.BM.gred})</td><td class="border p-1.5 text-center">${s.markah.BI.skor} (${s.markah.BI.gred})</td><td class="border p-1.5 text-center">${s.markah.MT.skor} (${s.markah.MT.gred})</td><td class="border p-1.5 text-center">${s.markah.SN.skor} (${s.markah.SN.gred})</td><td class="border p-1.5 text-center font-bold">${s.aCount}A</td><td class="border p-1.5 text-center font-bold">${s.avg.toFixed(1)}%</td></tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (type === 'intervensi') {
+        const inter = students.filter(s => !s.passAll);
+        container.innerHTML = header + `
+          <h4 class="font-bold text-sm mb-3">Senarai Murid Intervensi (Mempunyai Gred E / F) — Jumlah: ${inter.length} Murid</h4>
+          <table class="w-full text-xs border border-slate-300">
+            <thead class="bg-slate-100">
+              <tr><th class="border p-2">Bil</th><th class="border p-2 text-left">Nama Murid</th><th class="border p-2">Kelas</th><th class="border p-2">BM</th><th class="border p-2">BI</th><th class="border p-2">MT</th><th class="border p-2">SN</th><th class="border p-2">Purata</th></tr>
+            </thead>
+            <tbody>
+              ${inter.map((s, i) => `<tr><td class="border p-1.5 text-center">${i+1}</td><td class="border p-1.5 font-semibold">${s.nama}</td><td class="border p-1.5 text-center">${s.kelas}</td><td class="border p-1.5 text-center">${s.markah.BM.skor} (${s.markah.BM.gred})</td><td class="border p-1.5 text-center">${s.markah.BI.skor} (${s.markah.BI.gred})</td><td class="border p-1.5 text-center">${s.markah.MT.skor} (${s.markah.MT.gred})</td><td class="border p-1.5 text-center">${s.markah.SN.skor} (${s.markah.SN.gred})</td><td class="border p-1.5 text-center">${s.avg.toFixed(1)}%</td></tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        container.innerHTML = header + `
+          <p class="text-xs mb-4">Jumlah Calon Berdaftar: <strong>${students.length} orang murid</strong> merentasi 5 buah kelas (4 Akasia, 4 Begonia, 4 Carnation, 4 Dandelion, 4 Elderberry).</p>
+          <table class="w-full text-xs border border-slate-300 mb-6">
+            <thead class="bg-slate-100">
+              <tr><th class="border p-2 text-left">Kelas</th><th class="border p-2">Enrolmen</th><th class="border p-2">Semua A (4A)</th><th class="border p-2">Lulus Semua (A-D)</th><th class="border p-2">% Lulus</th><th class="border p-2">GP Kelas</th></tr>
+            </thead>
+            <tbody>
+              ${appData.kelas.map(cls => {
+                const cs = students.filter(s => s.kelas === cls);
+                const lulus = cs.filter(s => s.passAll).length;
+                const c4a = cs.filter(s => s.aCount === 4).length;
+                const gp = cs.length ? (cs.reduce((a, b) => a + b.gpi, 0) / cs.length).toFixed(2) : '0.00';
+                return `<tr><td class="border p-2 font-bold">${cls}</td><td class="border p-2 text-center">${cs.length}</td><td class="border p-2 text-center">${c4a}</td><td class="border p-2 text-center">${lulus}</td><td class="border p-2 text-center">${((lulus/cs.length)*100).toFixed(1)}%</td><td class="border p-2 text-center font-bold">${gp}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function exportExcel() {
+      const rows = getEnrichedStudents().sort((a,b) => a.id - b.id).map(s => ({
+        Bil: s.id,
+        Nama: s.nama,
+        Kelas: s.kelas,
+        BM_Markah: s.markah.BM.skor,
+        BM_Gred: s.markah.BM.gred,
+        BI_Markah: s.markah.BI.skor,
+        BI_Gred: s.markah.BI.gred,
+        MT_Markah: s.markah.MT.skor,
+        MT_Gred: s.markah.MT.gred,
+        SN_Markah: s.markah.SN.skor,
+        SN_Gred: s.markah.SN.gred,
+        Bil_A: s.aCount,
+        Purata: s.avg,
+        Kedudukan: s.rank
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Analisis_Matriks_T4');
+      XLSX.writeFile(wb, `Analisis_Matriks_T4_SKAM3_${currentSession}.xlsx`);
+    }
+
+    function importExcelFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const wb = XLSX.read(e.target.result, { type: 'binary' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        if (rows.length) {
+          appData.murid = rows.map((r, i) => ({
+            id: r.Bil || r.BIL || r.id || i + 1,
+            nama: (r.NAMA || r.Nama || r['Nama Murid'] || r['NAMA MURID'] || `MURID ${i+1}`).toString().trim(),
+            kelas: (r.KELAS || r.Kelas || '4 AKASIA').toString().trim(),
+            markah: {
+              BM: { skor: Number(r.BM_Markah ?? r.BM ?? 0), gred: (r.BM_Gred || 'C').toString().trim() },
+              BI: { skor: Number(r.BI_Markah ?? r.BI ?? 0), gred: (r.BI_Gred || 'C').toString().trim() },
+              MT: { skor: Number(r.MT_Markah ?? r.MT ?? 0), gred: (r.MT_Gred || 'C').toString().trim() },
+              SN: { skor: Number(r.SN_Markah ?? r.SN ?? 0), gred: (r.SN_Gred || 'C').toString().trim() }
+            }
+          }));
+          saveSessionData();
+          refreshAllViews();
+          alert(`Berjaya mengimport ${appData.murid.length} rekod murid bagi sesi ${currentSession}!`);
+        }
+      };
+      reader.readAsBinaryString(file);
+      ev.target.value = '';
+    }
+
+    function detectPdfSubject(text) {
+      const up = text.toUpperCase();
+      if (up.includes('BAHASA MELAYU')) return 'BM';
+      if (up.includes('BAHASA INGGERIS')) return 'BI';
+      if (up.includes('MATEMATIK')) return 'MT';
+      if (up.includes('SAINS')) return 'SN';
+      return null;
+    }
+
+    function parseMatriksPageLines(text, subject, studentMap) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const classRegex = /4\s*(AKASIA|BEGONIA|CARNATION|DANDELION|ELDERBERRY)/i;
+      for (const line of lines) {
+        const mBil = line.match(/^(\d{1,3})\s+(.+)$/);
+        if (!mBil) continue;
+        const bil = parseInt(mBil[1], 10);
+        if (bil < 1 || bil > 500) continue;
+        const rest = mBil[2];
+        const mCls = rest.match(classRegex);
+        if (!mCls) continue;
+        const nama = rest.slice(0, mCls.index).replace(/[^A-Z0-9'@\/\s.-]/gi, '').trim();
+        const kelas = ('4 ' + mCls[1].toUpperCase()).replace(/\s+/g, ' ');
+        const tail = rest.slice(mCls.index + mCls[0].length).trim();
+
+        let skor = 0;
+        let gred = 'T';
+        if (/\bT\s+T\s*$/.test(tail) || /\bT\s+T\s+T\b/.test(tail)) {
+          skor = 0;
+          gred = 'T';
+        } else {
+          const mEnd = tail.match(/(\d{1,3})\s+([A-FT])\s*$/i);
+          if (mEnd) {
+            skor = Math.min(100, parseInt(mEnd[1], 10));
+            gred = mEnd[2].toUpperCase();
+          } else {
+            continue;
+          }
+        }
+
+        if (!studentMap[bil]) {
+          studentMap[bil] = {
+            id: bil,
+            nama: nama || `MURID ${bil}`,
+            kelas: kelas,
+            markah: {
+              BM: { skor: 0, gred: 'T' },
+              BI: { skor: 0, gred: 'T' },
+              MT: { skor: 0, gred: 'T' },
+              SN: { skor: 0, gred: 'T' }
+            }
+          };
+        } else if (nama && nama.length > studentMap[bil].nama.length) {
+          studentMap[bil].nama = nama;
+        }
+        if (subject) {
+          studentMap[bil].markah[subject] = { skor, gred };
+        }
+      }
+    }
+
+    async function importPdfFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const statusBox = document.getElementById('pdfImportStatus');
+      const statusText = document.getElementById('pdfStatusText');
+      const statusPct = document.getElementById('pdfStatusPct');
+      const statusBar = document.getElementById('pdfStatusBar');
+      statusBox.classList.remove('hidden');
+
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+        const studentMap = {};
+        let currentSubject = null;
+        let ocrWorker = null;
+
+        for (let p = 1; p <= totalPages; p++) {
+          const pct = Math.round(((p - 1) / totalPages) * 100);
+          statusText.textContent = `Membaca muka surat ${p} / ${totalPages}...`;
+          statusPct.textContent = `${pct}%`;
+          statusBar.style.width = `${pct}%`;
+
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          let pageText = '';
+          let lastY = null;
+          for (const item of textContent.items) {
+            const y = Math.round(item.transform[5]);
+            if (lastY !== null && Math.abs(y - lastY) > 4) pageText += '\n';
+            pageText += item.str + ' ';
+            lastY = y;
+          }
+
+          // Jika PDF ialah imbasan imej (tiada lapisan teks), gunakan OCR Tesseract.js
+          if (pageText.trim().length < 40 && window.Tesseract) {
+            statusText.textContent = `Imbasan OCR muka surat ${p} / ${totalPages}...`;
+            if (!ocrWorker) {
+              ocrWorker = await Tesseract.createWorker('eng');
+            }
+            const viewport = page.getViewport({ scale: 2.0 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const { data: { text } } = await ocrWorker.recognize(canvas);
+            pageText = text;
+          }
+
+          const detected = detectPdfSubject(pageText);
+          if (detected) currentSubject = detected;
+          parseMatriksPageLines(pageText, currentSubject, studentMap);
+        }
+
+        if (ocrWorker) await ocrWorker.terminate();
+
+        const parsedList = Object.values(studentMap).sort((a, b) => a.id - b.id);
+        statusPct.textContent = '100%';
+        statusBar.style.width = '100%';
+
+        if (parsedList.length > 0) {
+          appData.murid = parsedList;
+          saveSessionData();
+          refreshAllViews();
+          statusText.textContent = `Selesai! ${parsedList.length} rekod murid berjaya diimport daripada PDF.`;
+          alert(`Berjaya membaca fail PDF dan mengimport ${parsedList.length} rekod murid bagi sesi ${currentSession}!`);
+        } else {
+          statusText.textContent = 'Tiada rekod jadual Matriks ditemui dalam PDF ini.';
+          alert('Tidak dapat mengesan rekod murid daripada PDF ini. Pastikan ia adalah fail Analisis Penguasaan Murid Matriks KPM.');
+        }
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = 'Ralat semasa membaca fail PDF: ' + err.message;
+        alert('Ralat membaca fail PDF: ' + err.message);
+      } finally {
+        ev.target.value = '';
+      }
+    }
+
+    async function downloadNetlifyZip() {
+      const zip = new JSZip();
+      zip.file('index.html', document.documentElement.outerHTML);
+      zip.file('netlify.toml', `[build]\n  publish = "."\n`);
+      zip.file('data/matriks_skam3.json', JSON.stringify(appData, null, 2));
+      zip.file('README.md', '# Dashboard Analisis Matriks Tahun 4 - SK Alam Megah (3)\nSedia untuk deploy di Netlify.');
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `netlify-matriks-t4-skam3-${currentSession}.zip`;
+      a.click();
+    }
+
+    function refreshAllViews() {
+      populateFilters();
+      renderDashboard();
+      renderStudentTable();
+      renderACountAnalysis();
+      renderSubjectAnalysis();
+      renderClassAnalysis();
+      renderRankingTable();
+      renderStudentProfile(appData.murid[0]?.id || 1);
+      renderReportPreview();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSessionData('2026');
+    });
+  </script>
+</body>
+</html>
